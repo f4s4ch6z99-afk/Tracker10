@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Career Production Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --card: rgba(255,255,255,0.96);
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --radius: 26px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      background: linear-gradient(180deg, #f8fafc 0%, #ecfeff 35%, #ffffff 100%);
+      color: var(--text);
+    }
+    button, input { font: inherit; }
+    .app-shell { min-height: 100vh; padding: 16px 14px 110px; }
+    .app-main { max-width: 760px; margin: 0 auto; }
+    .stack, .grid { display: grid; gap: 16px; }
+    .grid.three, .grid.two { grid-template-columns: 1fr; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 55%, #2563eb 100%);
+      color: white;
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(14, 116, 144, 0.2);
+    }
+    .hero h1 { margin: 0; font-size: 1.8rem; line-height: 1.1; }
+    .hero p { margin: 8px 0 0; color: rgba(255,255,255,0.9); line-height: 1.5; font-size: 0.95rem; }
+    .hero-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .hero-badge {
+      width: 44px; height: 44px; border-radius: 18px; display: grid; place-items: center;
+      background: rgba(255,255,255,0.16); backdrop-filter: blur(8px); flex-shrink: 0; font-size: 20px;
+    }
+    .hero-metrics {
+      margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(255,255,255,0.12); padding: 12px; border-radius: 22px;
+    }
+    .hero-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.16em; color: rgba(219, 234, 254, 0.95); }
+    .hero-number { margin-top: 6px; font-weight: 800; font-size: 1rem; }
+    .hero-number.compact { font-size: 0.86rem; }
+    .hero-sub { margin-top: 4px; font-size: 0.72rem; color: rgba(219, 234, 254, 0.95); }
+
+    .stat-card { overflow: hidden; padding-top: 0; }
+    .stat-topbar { height: 8px; margin: 0 -18px 14px; }
+    .stat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .stat-title { font-size: 0.92rem; font-weight: 700; color: #475569; }
+    .stat-icon {
+      width: 36px; height: 36px; border-radius: 14px; display: grid; place-items: center; color: white;
+      font-size: 16px;
+    }
+    .stat-value { margin-top: 8px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; }
+    .progress-row {
+      margin-top: 10px; display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); font-weight: 600;
+    }
+    .progress-track {
+      margin-top: 8px; height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: inherit; }
+    .stat-helper { margin-top: 12px; color: var(--muted); line-height: 1.5; font-size: 0.9rem; }
+
+    .accent-purple, .fill-purple { background: linear-gradient(90deg, #8b5cf6, #d946ef); }
+    .accent-green, .fill-green { background: linear-gradient(90deg, #10b981, #14b8a6); }
+    .accent-orange, .fill-orange { background: linear-gradient(90deg, #f59e0b, #f97316); }
+    .accent-blue, .fill-blue { background: linear-gradient(90deg, #06b6d4, #3b82f6); }
+    .accent-pink, .fill-pink { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+
+    .section-title, .card-title {
+      display: flex; align-items: center; gap: 8px; font-weight: 800; color: #1e293b; font-size: 1.05rem;
+    }
+    .summary-list { margin-top: 14px; display: grid; gap: 10px; }
+    .summary-list div {
+      display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 18px; background: #f8fafc;
+    }
+    .small-note, .page-subtitle, .empty-state { color: var(--muted); font-size: 0.9rem; }
+    .small-note { margin-top: 10px; }
+    .page-title { margin: 0; font-size: 1.6rem; }
+    .page-subtitle { margin-top: 6px; line-height: 1.5; }
+
+    .form-grid { display: grid; gap: 14px; }
+    label { display: grid; gap: 8px; font-weight: 700; color: #334155; }
+    input {
+      width: 100%; min-height: 50px; border-radius: 18px; border: 1px solid var(--border);
+      padding: 0 14px; background: white; color: var(--text);
+    }
+    .points-box {
+      border-radius: 24px; background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%); color: white;
+      padding: 16px; box-shadow: 0 16px 30px rgba(6, 182, 212, 0.2); display: grid; gap: 6px;
+    }
+    .points-box strong { font-size: 1.8rem; }
+    .points-box small { opacity: 0.9; }
+
+    .primary-button {
+      min-height: 52px; border: 0; border-radius: 18px; background: #0f172a; color: white;
+      font-weight: 800; width: 100%; box-shadow: 0 14px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    .entry-list { display: grid; gap: 12px; margin-top: 12px; }
+    .entry-item {
+      display: flex; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 22px;
+      background: #f8fafc; border: 1px solid #eef2f7;
+    }
+    .entry-content { display: grid; gap: 4px; font-size: 0.92rem; line-height: 1.5; }
+    .entry-title { font-weight: 800; color: #1e293b; }
+    .entry-meta { color: var(--muted); }
+    .icon-button {
+      width: 42px; height: 42px; border-radius: 16px; border: 0; background: white;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); display: grid; place-items: center;
+      cursor: pointer;
+    }
+
+    .chart-card canvas { width: 100% !important; height: 260px !important; display: block; }
+    .table-wrap { margin-top: 10px; border: 1px solid #eef2f7; border-radius: 24px; overflow: hidden; }
+    .table-head, .table-row {
+      display: grid; grid-template-columns: 1.25fr 0.8fr 1fr 0.8fr; gap: 8px; padding: 12px 14px;
+    }
+    .table-head {
+      background: #f8fafc; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); font-weight: 800;
+    }
+    .table-row { border-top: 1px solid #eef2f7; font-size: 0.82rem; }
+    .right { text-align: right; }
+
+    .bottom-nav {
+      position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 30; max-width: 760px; margin: 0 auto;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(14px); border: 1px solid rgba(226,232,240,0.95);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12); border-radius: 26px; display: grid;
+      grid-template-columns: repeat(3, 1fr); padding: 8px;
+    }
+    .bottom-nav button {
+      min-height: 58px; border: 0; background: transparent; border-radius: 20px; color: #475569;
+      display: grid; place-items: center; gap: 3px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .bottom-nav button.active { background: linear-gradient(135deg, #0f172a, #0f766e); color: white; }
+
+    @media (min-width: 760px) {
+      .app-shell { padding-left: 20px; padding-right: 20px; }
+      .grid.three { grid-template-columns: repeat(3, 1fr); }
+      .grid.two { grid-template-columns: repeat(2, 1fr); }
+      .hero h1 { font-size: 2.25rem; }
+      .hero-number { font-size: 1.4rem; }
+      .hero-number.compact { font-size: 1.1rem; }
+      .chart-card canvas { height: 320px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="app-main">
+      <section id="homePage" class="stack"></section>
+      <section id="addPage" class="stack hidden"></section>
+      <section id="reportsPage" class="stack hidden"></section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button id="nav-home" class="active" data-page="home"><span>🏠</span><span>Home</span></button>
+      <button id="nav-add" data-page="add"><span>➕</span><span>Add</span></button>
+      <button id="nav-reports" data-page="reports"><span>📊</span><span>Reports</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "nyl-tracker-html-v1";
+    const CASE_GOAL = 40;
+    const POINT_GOAL = 50000;
+    const PREMIUM_TO_POINTS = 0.5;
+
+    let page = "home";
+    let entries = loadEntries();
+
+    function loadEntries() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(value || 0);
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat("en-US").format(value || 0);
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric",
+      });
+    }
+
+    function getStartOfWeek(dateInput) {
+      const date = new Date(dateInput);
+      const day = date.getDay();
+      const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(date);
+      monday.setDate(diff);
+      monday.setHours(0, 0, 0, 0);
+      return monday;
+    }
+
+    function getWeekKey(dateInput) {
+      return getStartOfWeek(dateInput).toISOString().slice(0, 10);
+    }
+
+    function getMonthKey(dateInput) {
+      const date = new Date(dateInput);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getWeekLabel(weekKey) {
+      const start = new Date(`${weekKey}T00:00:00`);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      return `${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${end.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+    }
+
+    function getMonthLabel(monthKey) {
+      const [year, month] = monthKey.split("-").map(Number);
+      return new Date(year, month - 1, 1).toLocaleDateString("en-US", {
+        month: "short", year: "numeric",
+      });
+    }
+
+    function buildEntry({ date, clientName, cases, annualPremium }) {
+      const premium = Number(annualPremium) || 0;
+      const caseCount = Number(cases) || 0;
+      return {
+        id: crypto.randomUUID(),
+        date,
+        clientName: (clientName || "").trim(),
+        cases: caseCount,
+        annualPremium: premium,
+        points: Math.round(premium * PREMIUM_TO_POINTS),
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    function aggregateByPeriod(entries, type) {
+      const map = new Map();
+      entries.forEach((entry) => {
+        const key = type === "weekly" ? getWeekKey(entry.date) : getMonthKey(entry.date);
+        const current = map.get(key) || {
+          key,
+          label: type === "weekly" ? getWeekLabel(key) : getMonthLabel(key),
+          cases: 0,
+          annualPremium: 0,
+          points: 0,
+        };
+        current.cases += Number(entry.cases) || 0;
+        current.annualPremium += Number(entry.annualPremium) || 0;
+        current.points += Number(entry.points) || 0;
+        map.set(key, current);
+      });
+      return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+    }
+
+    function getTotals() {
+      return entries.reduce((acc, entry) => {
+        acc.cases += Number(entry.cases) || 0;
+        acc.annualPremium += Number(entry.annualPremium) || 0;
+        acc.points += Number(entry.points) || 0;
+        return acc;
+      }, { cases: 0, annualPremium: 0, points: 0 });
+    }
+
+    function render() {
+      const totals = getTotals();
+      const weeklyData = aggregateByPeriod(entries, "weekly");
+      const monthlyData = aggregateByPeriod(entries, "monthly");
+      const latestWeek = weeklyData[weeklyData.length - 1];
+      const latestMonth = monthlyData[monthlyData.length - 1];
+
+      renderHome(totals, latestWeek, latestMonth);
+      renderAdd();
+      renderReports(weeklyData, monthlyData);
+      updatePage();
+      attachEvents();
+      drawCharts(weeklyData, monthlyData);
+    }
+
+    function renderHome(totals, latestWeek, latestMonth) {
+      const caseProgress = totals.cases / CASE_GOAL * 100;
+      const pointProgress = totals.points / POINT_GOAL * 100;
+
+      document.getElementById("homePage").innerHTML = `
+        <section class="hero">
+          <div class="hero-row">
+            <div>
+              <h1>Production Tracker</h1>
+              <p>Track cases, annual life premium, and points with a mobile-friendly dashboard built for quick iPhone updates.</p>
+            </div>
+            <div class="hero-badge">✨</div>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-label">Cases</div>
+              <div class="hero-number">${formatNumber(totals.cases)}</div>
+              <div class="hero-sub">${caseProgress.toFixed(1)}%</div>
+            </div>
+            <div>
+              <div class="hero-label">Points</div>
+              <div class="hero-number">${formatNumber(totals.points)}</div>
+              <div class="hero-sub">${pointProgress.toFixed(1)}%</div>
+            </div>
+            <div>
+              <div class="hero-label">Premium</div>
+              <div class="hero-number compact">${formatCurrency(totals.annualPremium)}</div>
+              <div class="hero-sub">Tracked</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid three">
+          ${statCard("Cases", `${formatNumber(totals.cases)} / ${formatNumber(CASE_GOAL)}`, `${Math.max(CASE_GOAL - totals.cases, 0)} cases remaining`, caseProgress, "🎯", "accent-purple", "fill-purple")}
+          ${statCard("Points", `${formatNumber(totals.points)} / ${formatNumber(POINT_GOAL)}`, `${formatNumber(Math.max(POINT_GOAL - totals.points, 0))} points remaining`, pointProgress, "🏆", "accent-green", "fill-green")}
+          ${statCard("Annual Life Premium", formatCurrency(totals.annualPremium), "Points are calculated automatically at 500 points per $1,000 premium", null, "📈", "accent-orange", "fill-orange")}
+        </section>
+
+        <section class="grid two">
+          <div class="card">
+            <div class="section-title">📈 This Week</div>
+            <div class="summary-list">
+              <div><span>Cases</span><strong>${formatNumber(latestWeek?.cases || 0)}</strong></div>
+              <div><span>Annual Premium</span><strong>${formatCurrency(latestWeek?.annualPremium || 0)}</strong></div>
+              <div><span>Points</span><strong>${formatNumber(latestWeek?.points || 0)}</strong></div>
+            </div>
+            <div class="small-note">${latestWeek ? latestWeek.label : "No weekly data yet"}</div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">📊 This Month</div>
+            <div class="summary-list">
+              <div><span>Cases</span><strong>${formatNumber(latestMonth?.cases || 0)}</strong></div>
+              <div><span>Annual Premium</span><strong>${formatCurrency(latestMonth?.annualPremium || 0)}</strong></div>
+              <div><span>Points</span><strong>${formatNumber(latestMonth?.points || 0)}</strong></div>
+            </div>
+            <div class="small-note">${latestMonth ? latestMonth.label : "No monthly data yet"}</div>
+          </div>
+        </section>
+
+        <button class="primary-button" id="homeAddButton">Add New Progress</button>
+      `;
+    }
+
+    function statCard(title, value, helper, progressValue, icon, accentClass, fillClass) {
+      const progressHtml = typeof progressValue === "number" ? `
+        <div class="progress-row"><span>Progress</span><span>${Math.max(0, Math.min(progressValue, 100)).toFixed(1)}%</span></div>
+        <div class="progress-track"><div class="progress-fill ${fillClass}" style="width:${Math.max(0, Math.min(progressValue, 100))}%"></div></div>
+      ` : "";
+
+      return `
+        <div class="card stat-card">
+          <div class="stat-topbar ${accentClass}"></div>
+          <div class="stat-header">
+            <div class="stat-title">${title}</div>
+            <div class="stat-icon ${accentClass}">${icon}</div>
+          </div>
+          <div class="stat-value">${value}</div>
+          ${progressHtml}
+          <div class="stat-helper">${helper}</div>
+        </div>
+      `;
+    }
+
+    function renderAdd() {
+      document.getElementById("addPage").innerHTML = `
+        <div class="stack">
+          <div class="card">
+            <div class="card-title">Add Progress</div>
+            <form class="form-grid" id="entryForm">
+              <label>
+                <span>Date</span>
+                <input type="date" id="entryDate" value="${new Date().toISOString().slice(0, 10)}" />
+              </label>
+
+              <label>
+                <span>Client / Note</span>
+                <input type="text" id="clientName" placeholder="Optional" />
+              </label>
+
+              <label>
+                <span>Case Count</span>
+                <input type="number" id="cases" min="1" step="1" value="1" />
+              </label>
+
+              <label>
+                <span>Annual Life Premium</span>
+                <input type="number" id="annualPremium" min="0" step="100" placeholder="Enter annual premium" />
+              </label>
+
+              <div class="points-box">
+                <span>Calculated Points</span>
+                <strong id="calculatedPoints">0</strong>
+                <small>Formula: annual premium × 0.5</small>
+              </div>
+
+              <button type="submit" class="primary-button">Save Entry</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Recent Entries</div>
+            <div class="entry-list">
+              ${entries.length === 0 ? `<div class="empty-state">No entries yet.</div>` : ""}
+              ${entries.slice().reverse().map(entry => `
+                <div class="entry-item">
+                  <div class="entry-content">
+                    <div class="entry-title">${escapeHtml(entry.clientName || "Untitled Entry")}</div>
+                    <div class="entry-meta">${formatDate(entry.date)}</div>
+                    <div>Cases: <strong>${formatNumber(entry.cases)}</strong></div>
+                    <div>Premium: <strong>${formatCurrency(entry.annualPremium)}</strong></div>
+                    <div>Points: <strong>${formatNumber(entry.points)}</strong></div>
+                  </div>
+                  <button class="icon-button delete-entry" type="button" data-id="${entry.id}" aria-label="Delete entry">🗑️</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReports(weeklyData, monthlyData) {
+      document.getElementById("reportsPage").innerHTML = `
+        <div class="stack">
+          <div>
+            <h2 class="page-title">Reports</h2>
+            <p class="page-subtitle">View weekly and monthly history. Data is stored in your browser on this device.</p>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-title">Weekly Points</div>
+            <canvas id="weeklyPointsChart" height="260"></canvas>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-title">Monthly Points</div>
+            <canvas id="monthlyPointsChart" height="260"></canvas>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-title">Weekly Production</div>
+            <canvas id="weeklyProductionChart" height="260"></canvas>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-title">Monthly Production</div>
+            <canvas id="monthlyProductionChart" height="260"></canvas>
+          </div>
+
+          ${historyTable("Weekly History", weeklyData.slice().reverse(), "weekly")}
+          ${historyTable("Monthly History", monthlyData.slice().reverse(), "monthly")}
+        </div>
+      `;
+    }
+
+    function historyTable(title, rows, type) {
+      return `
+        <div class="card">
+          <div class="card-title">${title}</div>
+          <div class="table-wrap">
+            <div class="table-head">
+              <div>${type === "weekly" ? "Week" : "Month"}</div>
+              <div class="right">Cases</div>
+              <div class="right">Premium</div>
+              <div class="right">Points</div>
+            </div>
+            <div>
+              ${rows.length === 0 ? `<div class="empty-state" style="padding:16px;">No history yet.</div>` : ""}
+              ${rows.map(row => `
+                <div class="table-row">
+                  <div>${row.label}</div>
+                  <div class="right">${formatNumber(row.cases)}</div>
+                  <div class="right">${formatCurrency(row.annualPremium)}</div>
+                  <div class="right">${formatNumber(row.points)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function updatePage() {
+      document.getElementById("homePage").classList.toggle("hidden", page !== "home");
+      document.getElementById("addPage").classList.toggle("hidden", page !== "add");
+      document.getElementById("reportsPage").classList.toggle("hidden", page !== "reports");
+
+      document.querySelectorAll(".bottom-nav button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === page);
+      });
+    }
+
+    function attachEvents() {
+      document.querySelectorAll(".bottom-nav button").forEach(btn => {
+        btn.onclick = () => {
+          page = btn.dataset.page;
+          updatePage();
+        };
+      });
+
+      const homeAddButton = document.getElementById("homeAddButton");
+      if (homeAddButton) {
+        homeAddButton.onclick = () => {
+          page = "add";
+          updatePage();
+        };
+      }
+
+      const premiumInput = document.getElementById("annualPremium");
+      const calculatedPoints = document.getElementById("calculatedPoints");
+      if (premiumInput && calculatedPoints) {
+        premiumInput.oninput = () => {
+          const pts = Math.round((Number(premiumInput.value) || 0) * PREMIUM_TO_POINTS);
+          calculatedPoints.textContent = formatNumber(pts);
+        };
+      }
+
+      const entryForm = document.getElementById("entryForm");
+      if (entryForm) {
+        entryForm.onsubmit = (e) => {
+          e.preventDefault();
+          const date = document.getElementById("entryDate").value;
+          const clientName = document.getElementById("clientName").value;
+          const cases = document.getElementById("cases").value;
+          const annualPremium = document.getElementById("annualPremium").value;
+
+          if (!date || Number(cases) <= 0 || Number(annualPremium) < 0) return;
+
+          entries.push(buildEntry({ date, clientName, cases, annualPremium }));
+          entries.sort((a, b) => a.date.localeCompare(b.date));
+          saveEntries();
+          page = "home";
+          render();
+        };
+      }
+
+      document.querySelectorAll(".delete-entry").forEach(btn => {
+        btn.onclick = () => {
+          entries = entries.filter(entry => entry.id !== btn.dataset.id);
+          saveEntries();
+          render();
+        };
+      });
+    }
+
+    function drawCharts(weeklyData, monthlyData) {
+      drawBarChart("weeklyPointsChart", weeklyData, "points", ["#06b6d4", "#3b82f6"]);
+      drawBarChart("monthlyPointsChart", monthlyData, "points", ["#8b5cf6", "#ec4899"]);
+      drawLineChart("weeklyProductionChart", weeklyData, [
+        { key: "cases", color: "#14b8a6" },
+        { key: "annualPremium", color: "#6366f1" },
+      ]);
+      drawLineChart("monthlyProductionChart", monthlyData, [
+        { key: "cases", color: "#f97316" },
+        { key: "annualPremium", color: "#ec4899" },
+      ]);
+    }
+
+    function drawBarChart(canvasId, data, key, colors) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = 260 * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, 260);
+
+      const padding = { top: 20, right: 10, bottom: 50, left: 40 };
+      const w = rect.width - padding.left - padding.right;
+      const h = 260 - padding.top - padding.bottom;
+      const maxValue = Math.max(...data.map(d => d[key]), 1);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padding.top + (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(padding.left + w, y);
+        ctx.stroke();
+
+        const label = formatCompact(Math.round(maxValue - (maxValue / 4) * i));
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "right";
+        ctx.fillText(label, padding.left - 6, y + 4);
+      }
+
+      if (data.length === 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "14px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("No data yet", rect.width / 2, 130);
+        return;
+      }
+
+      const gap = 10;
+      const barWidth = Math.max(16, (w - gap * (data.length - 1)) / data.length);
+
+      data.forEach((item, i) => {
+        const x = padding.left + i * (barWidth + gap);
+        const barHeight = (item[key] / maxValue) * h;
+        const y = padding.top + h - barHeight;
+
+        const grad = ctx.createLinearGradient(x, y, x, y + barHeight);
+        grad.addColorStop(0, colors[0]);
+        grad.addColorStop(1, colors[1]);
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, barWidth, barHeight, 10, true, false);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "center";
+        const label = shortenLabel(item.label, 10);
+        ctx.fillText(label, x + barWidth / 2, padding.top + h + 18);
+      });
+    }
+
+    function drawLineChart(canvasId, data, series) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = 260 * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, 260);
+
+      const padding = { top: 20, right: 10, bottom: 50, left: 46 };
+      const w = rect.width - padding.left - padding.right;
+      const h = 260 - padding.top - padding.bottom;
+      const maxValue = Math.max(...data.flatMap(d => series.map(s => Number(d[s.key]) || 0)), 1);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padding.top + (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(padding.left + w, y);
+        ctx.stroke();
+
+        const label = formatCompact(Math.round(maxValue - (maxValue / 4) * i));
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "right";
+        ctx.fillText(label, padding.left - 6, y + 4);
+      }
+
+      if (data.length === 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "14px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("No data yet", rect.width / 2, 130);
+        return;
+      }
+
+      const stepX = data.length === 1 ? 0 : w / (data.length - 1);
+
+      series.forEach((s, idx) => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        data.forEach((item, i) => {
+          const x = padding.left + i * stepX;
+          const y = padding.top + h - ((Number(item[s.key]) || 0) / maxValue) * h;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        data.forEach((item, i) => {
+          const x = padding.left + i * stepX;
+          const y = padding.top + h - ((Number(item[s.key]) || 0) / maxValue) * h;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = s.color;
+        ctx.fillRect(padding.left + idx * 110, 8, 18, 4);
+        ctx.fillStyle = "#475569";
+        ctx.font = "12px system-ui";
+        ctx.textAlign = "left";
+        ctx.fillText(s.key === "annualPremium" ? "annual premium" : s.key, padding.left + 24 + idx * 110, 14);
+      });
+
+      data.forEach((item, i) => {
+        const x = padding.left + i * stepX;
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(shortenLabel(item.label, 10), x, padding.top + h + 18);
+      });
+    }
+
+    function shortenLabel(text, max) {
+      return text.length > max ? text.slice(0, max - 1) + "…" : text;
+    }
+
+    function formatCompact(value) {
+      if (value >= 1000) return Math.round(value / 1000) + "k";
+      return String(value);
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      if (height < 0) return;
+      if (width < 2 * radius) radius = width / 2;
+      if (height < 2 * radius) radius = height / 2;
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    window.addEventListener("resize", () => {
+      if (page === "reports") {
+        const weeklyData = aggregateByPeriod(entries, "weekly");
+        const monthlyData = aggregateByPeriod(entries, "monthly");
+        drawCharts(weeklyData, monthlyData);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
